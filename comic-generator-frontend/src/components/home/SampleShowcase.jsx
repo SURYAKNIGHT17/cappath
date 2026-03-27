@@ -4,12 +4,8 @@ import { ArrowRight, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Button from '../shared/Button';
 
-// Mock data for showcase
 const samples = [
-    { id: '1', title: 'The Fall of Rome', pages: 12, color: 'bg-red-500' },
-    { id: '2', title: 'How Photosynthesis Works', pages: 10, color: 'bg-green-500' },
-    { id: '3', title: 'Einstein\'s Relativity', pages: 14, color: 'bg-blue-500' },
-    { id: '4', title: 'The World of Shakespeare', pages: 12, color: 'bg-purple-500' },
+    { id: '1', title: 'The Fall of Rome', pages: 3, color: 'bg-red-500', image: '/showcase_rome.png' },
 ];
 
 export default function SampleShowcase() {
@@ -71,11 +67,17 @@ export default function SampleShowcase() {
                             className="flex-none w-72 md:w-80 snap-center"
                         >
                             <div className="group relative aspect-[2/3] rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 cursor-pointer bg-white">
-                                {/* Fallback color if no image */}
-                                <div className={`absolute inset-0 ${sample.color} opacity-20 group-hover:opacity-30 transition-opacity`} />
-                                <div className="absolute inset-0 flex items-center justify-center">
-                                    <BookOpen className="w-16 h-16 text-gray-400/50" />
-                                </div>
+                                {sample.image ? (
+                                    <img src={sample.image} alt={sample.title} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                ) : (
+                                    <>
+                                        {/* Fallback color if no image */}
+                                        <div className={`absolute inset-0 ${sample.color} opacity-20 group-hover:opacity-30 transition-opacity`} />
+                                        <div className="absolute inset-0 flex items-center justify-center">
+                                            <BookOpen className="w-16 h-16 text-gray-400/50" />
+                                        </div>
+                                    </>
+                                )}
 
                                 {/* Content Overlay */}
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-90" />
@@ -88,9 +90,9 @@ export default function SampleShowcase() {
                                         fullWidth
                                         variant="secondary"
                                         className="opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0"
-                                        onClick={() => navigate(`/comic/${sample.id}`)}
+                                        onClick={() => navigate('/create')}
                                     >
-                                        Read Comic
+                                        Create Similar
                                     </Button>
                                 </div>
                             </div>

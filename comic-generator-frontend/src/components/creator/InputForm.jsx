@@ -7,7 +7,7 @@ import Button from '../shared/Button';
 export default function InputForm({ onSubmit, isGenerating }) {
     const [formData, setFormData] = useState({
         topic: '',
-        style: 'manga',
+        style: 'automatic',
         num_pages: PAGE_LIMITS.default,
         emotion_intensity: 'dramatic',
     });
@@ -80,66 +80,38 @@ export default function InputForm({ onSubmit, isGenerating }) {
                     )}
                 </div>
 
-                {/* Style Selection */}
+                {/* Page Count Selection */}
                 <div>
-                    <label htmlFor="style" className="block text-sm font-bold text-gray-700 mb-2">
-                        🎨 Art Style
-                    </label>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                        {ART_STYLES.map((style) => (
-                            <label
-                                key={style.value}
-                                className={`cursor-pointer rounded-lg border-2 p-3 text-center transition-all ${formData.style === style.value
+                    <div className="flex justify-between items-center mb-4">
+                        <label className="text-sm font-bold text-gray-700">
+                            📚 Number of Pages
+                        </label>
+                        <span className="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-1 rounded">
+                            {formData.num_pages} Pages (3 panels per page)
+                        </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        {[3, 6].map((count) => (
+                            <button
+                                key={count}
+                                type="button"
+                                onClick={() => setFormData(prev => ({ ...prev, num_pages: count }))}
+                                className={`py-4 rounded-xl border-2 transition-all flex flex-col items-center justify-center ${formData.num_pages === count
                                     ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
                                     : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                                     }`}
+                                disabled={isGenerating}
                             >
-                                <input
-                                    type="radio"
-                                    name="style"
-                                    value={style.value}
-                                    checked={formData.style === style.value}
-                                    onChange={handleChange}
-                                    className="sr-only"
-                                    disabled={isGenerating}
-                                />
-                                <span className="font-medium block">{style.label}</span>
-                            </label>
+                                <span className="text-2xl font-bold">{count}</span>
+                                <span className="text-xs uppercase tracking-wider font-medium opacity-70">Pages</span>
+                                <span className="text-[10px] mt-1 text-gray-500">{count * 3} Total Panels</span>
+                            </button>
                         ))}
                     </div>
+                    {errors.num_pages && (
+                        <p className="mt-2 text-sm text-red-600">{errors.num_pages}</p>
+                    )}
                 </div>
-
-                {/* Sliders Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {/* Page Count Slider */}
-                    <div>
-                        <div className="flex justify-between items-center mb-2">
-                            <label htmlFor="num_pages" className="text-sm font-bold text-gray-700">
-                                📚 Number of Pages
-                            </label>
-                            <span className="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-1 rounded">
-                                {formData.num_pages} Pages
-                            </span>
-                        </div>
-                        <input
-                            type="range"
-                            id="num_pages"
-                            name="num_pages"
-                            min={PAGE_LIMITS.min}
-                            max={PAGE_LIMITS.max}
-                            value={formData.num_pages}
-                            onChange={handleSliderChange}
-                            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-                            disabled={isGenerating}
-                        />
-                        <div className="flex justify-between text-xs text-gray-400 mt-1">
-                            <span>{PAGE_LIMITS.min}</span>
-                            <span>{PAGE_LIMITS.max}</span>
-                        </div>
-                        {errors.num_pages && (
-                            <p className="mt-1 text-sm text-red-600">{errors.num_pages}</p>
-                        )}
-                    </div>
 
                     {/* Emotion Intensity Slider */}
                     <div>
@@ -174,7 +146,6 @@ export default function InputForm({ onSubmit, isGenerating }) {
                             </select>
                         </div>
                     </div>
-                </div>
 
                 <Button
                     type="submit"

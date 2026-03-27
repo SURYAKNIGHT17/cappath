@@ -9,8 +9,8 @@ export const validateTopic = (topic) => {
 };
 
 export const validatePageCount = (count) => {
-    if (count < 10 || count > 14) {
-        return 'Page count must be between 10 and 14';
+    if (![3, 6].includes(count)) {
+        return 'Page count must be 3 or 6';
     }
     return null;
 };

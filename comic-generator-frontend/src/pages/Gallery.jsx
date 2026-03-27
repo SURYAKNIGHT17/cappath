@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { PlusCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { comicAPI } from '../services/api';
 import toast from 'react-hot-toast';
+import { deleteStoredComic, queryStoredComics } from '../services/localComicStore';
 
 import SearchBar from '../components/gallery/SearchBar';
 import SortControls from '../components/gallery/SortControls';
@@ -18,34 +18,33 @@ export default function Gallery() {
     const [sort, setSort] = useState('newest');
     const [deleteId, setDeleteId] = useState(null);
 
-    // Fetch comics
+    // Fetch comics from local browser storage
     useEffect(() => {
-        const fetchComics = async () => {
+        const fetchComics = () => {
             setIsLoading(true);
             try {
-                // In a real app we'd pass query params
-                const response = await comicAPI.getComics({ search, sort });
-                setComics(response.comics || []);
+                const result = queryStoredComics({ search, sort });
+                setComics(result);
             } catch (err) {
                 console.error(err);
-                // Fallback or empty if API fails
-                setComics([]);
+                toast.error('Failed to load local comics');
             } finally {
                 setIsLoading(false);
             }
         };
 
-        fetchComics();
+        const timer = setTimeout(() => fetchComics(), search ? 500 : 0);
+        return () => clearTimeout(timer);
     }, [search, sort]);
 
-    // Handle Delete
+    // Handle delete in local browser storage
     const handleDeleteConfirm = async () => {
         if (!deleteId) return;
 
         try {
-            await comicAPI.deleteComic(deleteId);
+            deleteStoredComic(deleteId);
             setComics(prev => prev.filter(c => c.id !== deleteId));
-            toast.success("Comic deleted successfully");
+            toast.success("Comic removed from collection");
         } catch (err) {
             toast.error("Failed to delete comic");
         } finally {
@@ -60,7 +59,7 @@ export default function Gallery() {
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
                     <div>
                         <h1 className="text-3xl font-heading text-gray-900">Your Collection</h1>
-                        <p className="text-gray-500">Manage and browse your generated comics</p>
+                        <p className="text-gray-500">Local library of your generated comics</p>
                     </div>
                     <Button
                         onClick={() => navigate('/create')}
@@ -83,23 +82,30 @@ export default function Gallery() {
                     isLoading={isLoading}
                     onDelete={(comic) => setDeleteId(comic.id)}
                 />
+
+                { comics.length === 0 && !isLoading && (
+                     <div className="text-center py-20 bg-white rounded-2xl border-2 border-dashed border-gray-200">
+                        <p className="text-gray-500 mb-4">Your collection is empty</p>
+                        <Button onClick={() => navigate('/create')} variant="secondary">Start your first story</Button>
+                     </div>
+                )}
             </div>
 
             {/* Delete Confirmation Modal */}
             <Modal
                 isOpen={!!deleteId}
                 onClose={() => setDeleteId(null)}
-                title="Delete Comic?"
+                title="Permanently remove?"
                 maxWidth="max-w-md"
                 footer={
                     <>
-                        <Button variant="ghost" onClick={() => setDeleteId(null)}>Cancel</Button>
-                        <Button variant="danger" onClick={handleDeleteConfirm}>Delete</Button>
+                        <Button variant="ghost" onClick={() => setDeleteId(null)}>Keep it</Button>
+                        <Button variant="danger" onClick={handleDeleteConfirm}>Remove</Button>
                     </>
                 }
             >
                 <p className="text-gray-600">
-                    Are you sure you want to delete this comic? This action cannot be undone.
+                    This will permanently delete the comic from your local browser storage.
                 </p>
             </Modal>
         </div>

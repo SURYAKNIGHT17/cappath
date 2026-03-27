@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Share2, Download, ArrowLeft } from 'lucide-react';
 import { useComic } from '../hooks/useComic';
 import { useKeyboardNav } from '../hooks/useKeyboardNav';
-import { comicAPI } from '../services/api';
+import { getStoredComicById } from '../services/localComicStore';
 import toast from 'react-hot-toast';
 
 import Button from '../components/shared/Button';
@@ -22,26 +22,25 @@ export default function Viewer() {
     const [currentPageNum, setCurrentPageNum] = useState(1);
     const [zoomedPanel, setZoomedPanel] = useState(null);
 
-    // Fetch comic data
+    // Fetch comic data from local browser storage
     useEffect(() => {
         const fetchComic = async () => {
             setLoading(true);
             try {
-                // Only fetch if not already loaded or different ID
-                if (!currentComic || currentComic.id !== id) {
-                    const data = await comicAPI.getComic(id);
-                    setCurrentComic(data);
-                }
+                const data = getStoredComicById(id);
+                if (!data) throw new Error('Comic not found');
+                setCurrentComic(data);
             } catch (err) {
+                console.error(err);
                 toast.error("Failed to load comic");
-                navigate('/404'); // Or handle gracefully
+                navigate('/gallery');
             } finally {
                 setLoading(false);
             }
         };
 
         if (id) fetchComic();
-    }, [id, currentComic, setCurrentComic, navigate]);
+    }, [id, setCurrentComic, navigate]);
 
     // Keyboard navigation
     useKeyboardNav({
@@ -61,50 +60,61 @@ export default function Viewer() {
     };
 
     const handleShare = () => {
-        navigator.clipboard.writeText(window.location.href);
-        toast.success('Link copied to clipboard!');
+        const shareUrl = `${window.location.origin}/comic/${id}`;
+        navigator.clipboard.writeText(shareUrl);
+        toast.success('Shareable link copied to clipboard!');
+    };
+
+    const handleDownloadPDF = () => {
+        window.print();
+        toast.success("Use 'Save as PDF' in the print dialog.");
     };
 
     if (loading) {
-        return <LoadingSpinner text="Loading comic..." />;
+        return <LoadingSpinner text="Reading from ink and paper..." />;
     }
 
     if (!currentComic) return null;
 
     const currentPageData = currentComic.pages?.find(p => p.page_number === currentPageNum) ||
-        // Fallback if structure is different
         currentComic.pages?.[currentPageNum - 1];
 
     return (
         <div className="flex flex-col min-h-screen bg-slate-50">
             {/* Top Bar */}
-            <div className="bg-white border-b border-gray-200 sticky top-[64px] z-30 shadow-sm px-4 py-3 flex items-center justify-between">
+            <div className="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm px-4 py-3 flex items-center justify-between">
                 <Button variant="ghost" size="sm" onClick={() => navigate('/gallery')}>
-                    <ArrowLeft className="w-4 h-4 mr-1" /> Gallery
+                    <ArrowLeft className="w-4 h-4 mr-1" /> Collection
                 </Button>
 
-                <h1 className="font-heading text-xl text-gray-900 truncate max-w-md">
-                    {currentComic.title}
-                </h1>
+                <div className="text-center">
+                    <h1 className="font-heading text-xl text-gray-900 truncate max-w-[200px] md:max-w-md">
+                        {currentComic.title}
+                    </h1>
+                </div>
 
                 <div className="flex gap-2">
-                    <Button variant="secondary" size="sm" onClick={handleShare}>
-                        <Share2 className="w-4 h-4 md:mr-2" /> <span className="hidden md:inline">Share</span>
+                    <Button variant="secondary" size="sm" onClick={handleShare} className="hidden md:flex">
+                        <Share2 className="w-4 h-4 mr-2" /> Share
                     </Button>
-                    <Button variant="ghost" size="sm">
-                        <Download className="w-4 h-4 md:mr-2" /> <span className="hidden md:inline">PDF</span>
+                    <Button variant="primary" size="sm" onClick={handleDownloadPDF}>
+                        <Download className="w-4 h-4 md:mr-2" /> <span className="hidden md:inline">Download</span>
                     </Button>
                 </div>
             </div>
 
+            {/* Mobile share FAB if needed, or just keep in top bar */}
+
             {/* Main Content */}
-            <PageDisplay
-                page={currentPageData}
-                onPanelClick={setZoomedPanel}
-            />
+            <div className="flex-grow flex flex-col items-center">
+                <PageDisplay
+                    page={currentPageData}
+                    onPanelClick={setZoomedPanel}
+                />
+            </div>
 
             {/* Bottom Controls */}
-            <div className="bg-white border-t border-gray-200">
+            <div className="bg-white border-t border-gray-200 sticky bottom-0 z-20">
                 <NavigationControls
                     currentPage={currentPageNum}
                     totalPages={currentComic.num_pages}
@@ -119,7 +129,7 @@ export default function Viewer() {
                 />
             </div>
 
-            {/* Modals */}
+            {/* Zoom Modal */}
             <ZoomModal
                 panel={zoomedPanel}
                 onClose={() => setZoomedPanel(null)}

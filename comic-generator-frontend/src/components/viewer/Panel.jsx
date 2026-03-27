@@ -6,30 +6,40 @@ import SpeechBubble from './SpeechBubble';
 export default function Panel({ panel, onClick }) {
     const [isHovered, setIsHovered] = useState(false);
     const [imageLoaded, setImageLoaded] = useState(false);
+    const hasImage = Boolean(panel?.image_url);
 
     return (
         <div
-            className="relative w-full h-full comic-panel cursor-zoom-in overflow-hidden bg-gray-100 group"
-            onClick={() => onClick(panel)}
+            className={clsx(
+                "relative w-full h-full comic-panel overflow-hidden bg-gray-100 group",
+                hasImage && "cursor-zoom-in"
+            )}
+            onClick={() => hasImage && onClick(panel)}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >
             {/* Image */}
-            <img
-                src={panel.image_url}
-                alt={`Panel ${panel.panel_number}`}
-                className={clsx(
-                    "w-full h-full object-cover transition-transform duration-700",
-                    !imageLoaded && "opacity-0",
-                    imageLoaded && "opacity-100",
-                    isHovered && "scale-105"
-                )}
-                onLoad={() => setImageLoaded(true)}
-                loading="lazy"
-            />
+            {hasImage ? (
+                <img
+                    src={panel.image_url}
+                    alt={`Panel ${panel.panel_number}`}
+                    className={clsx(
+                        "w-full h-full object-cover transition-transform duration-700",
+                        !imageLoaded && "opacity-0",
+                        imageLoaded && "opacity-100",
+                        isHovered && "scale-105"
+                    )}
+                    onLoad={() => setImageLoaded(true)}
+                    loading="lazy"
+                />
+            ) : (
+                <div className="absolute inset-0 flex items-center justify-center text-gray-500 text-sm">
+                    Image unavailable
+                </div>
+            )}
 
             {/* Loading State */}
-            {!imageLoaded && (
+            {hasImage && !imageLoaded && (
                 <div className="absolute inset-0 flex items-center justify-center">
                     <div className="w-8 h-8 border-4 border-gray-300 border-t-indigo-600 rounded-full animate-spin" />
                 </div>
