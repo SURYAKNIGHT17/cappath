@@ -53,11 +53,15 @@ export default function ZoomModal({ panel, onClose }) {
 
                     {/* Image Side */}
                     <div className="flex-1 relative bg-gray-900 flex items-center justify-center overflow-hidden">
-                        <img
-                            src={panel.image_url}
-                            alt="Zoomed Panel"
-                            className="max-w-full max-h-[60vh] md:max-h-[90vh] object-contain"
-                        />
+                        {panel.image_url ? (
+                            <img
+                                src={panel.image_url}
+                                alt="Zoomed Panel"
+                                className="max-w-full max-h-[60vh] md:max-h-[90vh] object-contain"
+                            />
+                        ) : (
+                            <div className="text-gray-300 text-sm">Image unavailable</div>
+                        )}
                     </div>
 
                     {/* Details Side (visible on desktop or below on mobile if we wanted, but design says overlay dialogue) 

@@ -29,7 +29,7 @@ export default function Header() {
                             <Sparkles className="w-5 h-5" />
                         </div>
                         <span className="font-heading text-2xl tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 group-hover:from-purple-600 group-hover:to-indigo-600 transition-all duration-300">
-                            Kapow! AI
+                            ComicForge AI
                         </span>
                     </Link>
 
