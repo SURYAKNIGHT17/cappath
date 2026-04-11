@@ -1,13 +1,28 @@
+import { useState, useEffect } from 'react';
 import Panel from './Panel';
 
-export default function PanelGrid({ panels, onPanelClick }) {
-    if (!panels || panels.length === 0) return null;
+// Fix #8: window.innerWidth at render time is not reactive to resizes.
+// Use a state + resize listener instead.
+function useIsMobile() {
+    const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
 
-    const isMobile = window.innerWidth < 768;
+    useEffect(() => {
+        const handler = () => setIsMobile(window.innerWidth < 768);
+        window.addEventListener('resize', handler);
+        return () => window.removeEventListener('resize', handler);
+    }, []);
+
+    return isMobile;
+}
+
+export default function PanelGrid({ panels, onPanelClick }) {
+    const isMobile = useIsMobile();
+
+    if (!panels || panels.length === 0) return null;
 
     // Use a unified 2-column grid for standard rendering
     let cols = 2;
-    // For 5 panels, we use a 6-col grid to allow 3-3 and 2-2-2 splits
+    // For 5 panels, use a 6-col grid to allow 3-3 and 2-2-2 splits
     if (panels.length === 5) cols = 6;
 
     return (
@@ -36,7 +51,6 @@ export default function PanelGrid({ panels, onPanelClick }) {
                     style.gridColumn = 'span 1'; // fallback
                 }
 
-                // Make the panel fill the row gracefully
                 style.minHeight = isMobile ? '250px' : '0';
 
                 return (

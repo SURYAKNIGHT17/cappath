@@ -17,7 +17,10 @@ function App() {
     <ErrorBoundary>
       <ComicProvider>
         <BrowserRouter>
-          <div className="min-h-screen flex flex-col bg-slate-50">
+          <div className="relative min-h-screen flex flex-col text-slate-100">
+            {/* User's Custom Animated Aurora BG */}
+            <div className="aurora-bg"></div>
+            
             <Header />
 
             <main className="flex-grow">

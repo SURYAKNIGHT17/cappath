@@ -1,6 +1,8 @@
 // Format date to relative time
 export const formatRelativeTime = (dateString) => {
     const date = new Date(dateString);
+    // Fix #15: Guard against invalid/missing dates that produce NaN
+    if (!dateString || isNaN(date.getTime())) return 'Unknown date';
     const now = new Date();
     const diffMs = now - date;
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));

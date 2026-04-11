@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Share2, Download, ArrowLeft } from 'lucide-react';
 import { useComic } from '../hooks/useComic';
 import { useKeyboardNav } from '../hooks/useKeyboardNav';
@@ -16,23 +16,38 @@ import ZoomModal from '../components/viewer/ZoomModal';
 export default function Viewer() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const location = useLocation();
     const { currentComic, setCurrentComic } = useComic();
 
     const [loading, setLoading] = useState(true);
     const [currentPageNum, setCurrentPageNum] = useState(1);
     const [zoomedPanel, setZoomedPanel] = useState(null);
 
-    // Fetch comic data from local browser storage
+    // Fetch comic data — 3-layer priority:
+    // 1. location.state.comic  — just generated, full images in React state
+    // 2. getStoredComicById    — merges localStorage metadata + in-memory imageCache
+    //                            (covers Gallery → Viewer navigation in the same session)
+    // 3. Not found             — redirect to gallery
     useEffect(() => {
-        const fetchComic = async () => {
+        const fetchComic = () => {
             setLoading(true);
             try {
+                // Check location.state first (has full image data from just-generated comic)
+                const stateComic = location.state?.comic;
+                if (stateComic && String(stateComic.id) === String(id)) {
+                    setCurrentComic(stateComic);
+                    setLoading(false);
+                    return;
+                }
+
+                // Fall back to localStorage + imageCache merge
+                // getStoredComicById automatically merges images from the in-memory cache
                 const data = getStoredComicById(id);
                 if (!data) throw new Error('Comic not found');
                 setCurrentComic(data);
             } catch (err) {
                 console.error(err);
-                toast.error("Failed to load comic");
+                toast.error('Failed to load comic');
                 navigate('/gallery');
             } finally {
                 setLoading(false);
@@ -40,29 +55,50 @@ export default function Viewer() {
         };
 
         if (id) fetchComic();
-    }, [id, setCurrentComic, navigate]);
+    }, [id, location.state, setCurrentComic, navigate]);
 
-    // Keyboard navigation
+
+    // Fix #5: Use stable callback refs passed to the hook to avoid effect re-runs
     useKeyboardNav({
-        'ArrowLeft': () => handlePrevPage(),
-        'ArrowRight': () => handleNextPage(),
-        'Escape': () => setZoomedPanel(null),
+        ArrowLeft: () => setCurrentPageNum(p => Math.max(1, p - 1)),
+        ArrowRight: () => setCurrentPageNum(p =>
+            currentComic ? Math.min(currentComic.pages?.length || 1, p + 1) : p
+        ),
+        Escape: () => setZoomedPanel(null),
     });
 
     const handlePrevPage = () => {
         if (currentPageNum > 1) setCurrentPageNum(p => p - 1);
     };
 
+    // Fix #2: Use pages.length as ground truth instead of num_pages which can be stale
+    const totalPages = currentComic?.pages?.length || currentComic?.num_pages || 1;
+
     const handleNextPage = () => {
-        if (currentComic && currentPageNum < currentComic.num_pages) {
+        if (currentComic && currentPageNum < totalPages) {
             setCurrentPageNum(p => p + 1);
         }
     };
 
-    const handleShare = () => {
+    // Fix #16: Safe clipboard with fallback
+    const handleShare = async () => {
         const shareUrl = `${window.location.origin}/comic/${id}`;
-        navigator.clipboard.writeText(shareUrl);
-        toast.success('Shareable link copied to clipboard!');
+        try {
+            if (navigator.clipboard) {
+                await navigator.clipboard.writeText(shareUrl);
+            } else {
+                // Fallback for HTTP / older browsers
+                const el = document.createElement('textarea');
+                el.value = shareUrl;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+            }
+            toast.success('Shareable link copied to clipboard!');
+        } catch {
+            toast.error('Could not copy link. Please copy it manually: ' + shareUrl);
+        }
     };
 
     const handleDownloadPDF = () => {
@@ -103,8 +139,6 @@ export default function Viewer() {
                 </div>
             </div>
 
-            {/* Mobile share FAB if needed, or just keep in top bar */}
-
             {/* Main Content */}
             <div className="flex-grow flex flex-col items-center">
                 <PageDisplay
@@ -117,14 +151,14 @@ export default function Viewer() {
             <div className="bg-white border-t border-gray-200 sticky bottom-0 z-20">
                 <NavigationControls
                     currentPage={currentPageNum}
-                    totalPages={currentComic.num_pages}
+                    totalPages={totalPages}
                     onPrev={handlePrevPage}
                     onNext={handleNextPage}
                 />
 
                 <PageThumbnails
                     currentPage={currentPageNum}
-                    totalPages={currentComic.num_pages}
+                    totalPages={totalPages}
                     onPageSelect={setCurrentPageNum}
                 />
             </div>

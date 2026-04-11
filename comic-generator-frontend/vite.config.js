@@ -31,6 +31,28 @@ export default defineConfig(({ mode }) => {
             Authorization: `Bearer ${env.VITE_HF_API_KEY || ''}`,
           },
         },
+        '/proxy/pollinations': {
+          target: 'https://image.pollinations.ai',
+          changeOrigin: true,
+          secure: true,
+          rewrite: (path) => path.replace(/^\/proxy\/pollinations/, ''),
+        },
+        '/proxy/stability': {
+          target: 'https://api.stability.ai',
+          changeOrigin: true,
+          secure: true,
+          rewrite: (path) => path.replace(/^\/proxy\/stability/, ''),
+          headers: {
+            Authorization: `Bearer ${env.VITE_STABILITY_API_KEY || ''}`,
+            Accept: 'image/*',
+          },
+        },
+        '/proxy/gemini-imagen': {
+          target: 'https://generativelanguage.googleapis.com',
+          changeOrigin: true,
+          secure: true,
+          rewrite: (path) => path.replace(/^\/proxy\/gemini-imagen/, ''),
+        },
       },
     },
   };

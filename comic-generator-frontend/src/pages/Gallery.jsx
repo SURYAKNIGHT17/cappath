@@ -53,13 +53,13 @@ export default function Gallery() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 py-8">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen py-8 text-white relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Gallery Header */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
                     <div>
-                        <h1 className="text-3xl font-heading text-gray-900">Your Collection</h1>
-                        <p className="text-gray-500">Local library of your generated comics</p>
+                        <h1 className="text-3xl font-heading text-white drop-shadow-md">Your Collection</h1>
+                        <p className="text-slate-200">Local library of your generated comics</p>
                     </div>
                     <Button
                         onClick={() => navigate('/create')}
@@ -71,7 +71,7 @@ export default function Gallery() {
                 </div>
 
                 {/* Controls */}
-                <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-8 flex flex-col md:flex-row gap-4 justify-between items-center">
+                <div className="glass-element p-4 mb-8 flex flex-col md:flex-row gap-4 justify-between items-center text-white border border-white/20">
                     <SearchBar value={search} onChange={setSearch} />
                     <SortControls value={sort} onChange={setSort} />
                 </div>
@@ -84,9 +84,9 @@ export default function Gallery() {
                 />
 
                 { comics.length === 0 && !isLoading && (
-                     <div className="text-center py-20 bg-white rounded-2xl border-2 border-dashed border-gray-200">
-                        <p className="text-gray-500 mb-4">Your collection is empty</p>
-                        <Button onClick={() => navigate('/create')} variant="secondary">Start your first story</Button>
+                     <div className="text-center py-20 glass-element border-2 border-dashed border-white/30">
+                        <p className="text-slate-300 mb-4">Your collection is empty</p>
+                        <Button onClick={() => navigate('/create')} variant="secondary" className="bg-white/10 text-white hover:bg-white/20 border-white/30">Start your first story</Button>
                      </div>
                 )}
             </div>

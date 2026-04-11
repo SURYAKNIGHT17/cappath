@@ -20,8 +20,8 @@ export default function Header() {
     };
 
     return (
-        <header className="bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-gray-100 shadow-sm">
-            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <header className="glass-element sticky top-0 z-40 !rounded-none !border-x-0 !border-t-0 border-b border-white/20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
                     {/* Logo */}
                     <Link to="/" className="flex items-center gap-2 group">
@@ -40,10 +40,10 @@ export default function Header() {
                                 key={item.path}
                                 to={item.path}
                                 className={clsx(
-                                    "flex items-center gap-1.5 text-sm font-semibold transition-colors",
+                                    "flex items-center gap-1.5 text-sm font-semibold transition-colors drop-shadow-md",
                                     isActive(item.path)
-                                        ? "text-indigo-600"
-                                        : "text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-3 py-2 rounded-md"
+                                        ? "text-indigo-400"
+                                        : "text-slate-200 hover:text-white"
                                 )}
                             >
                                 {item.icon && <item.icon className="w-4 h-4" />}
@@ -55,7 +55,7 @@ export default function Header() {
                     {/* Mobile Menu Button */}
                     <button
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
-                        className="md:hidden p-2 rounded-md text-gray-500 hover:text-gray-900 hover:bg-gray-100"
+                        className="md:hidden p-2 rounded-md text-slate-200 hover:text-white hover:bg-white/10"
                     >
                         {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                     </button>
@@ -64,7 +64,7 @@ export default function Header() {
 
             {/* Mobile Navigation */}
             {isMenuOpen && (
-                <div className="md:hidden border-t border-gray-100 bg-white">
+                <div className="md:hidden glass-element !rounded-none !border-x-0 !border-b-0 border-t border-white/20">
                     <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
                         {navItems.map((item) => (
                             <Link
@@ -74,8 +74,8 @@ export default function Header() {
                                 className={clsx(
                                     "block px-3 py-2 rounded-md text-base font-medium flex items-center gap-2",
                                     isActive(item.path)
-                                        ? "bg-indigo-50 text-indigo-700"
-                                        : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+                                        ? "bg-indigo-500/20 text-indigo-300"
+                                        : "text-slate-200 hover:bg-white/10 hover:text-white"
                                 )}
                             >
                                 {item.icon && <item.icon className="w-5 h-5" />}

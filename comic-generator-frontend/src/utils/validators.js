@@ -9,8 +9,9 @@ export const validateTopic = (topic) => {
 };
 
 export const validatePageCount = (count) => {
-    if (![3, 6].includes(count)) {
-        return 'Page count must be 3 or 6';
+    // Fix #14: Creator uses [3, 4, 5] — 6 was from old backend design and is no longer valid
+    if (![3, 4, 5].includes(count)) {
+        return 'Page count must be 3, 4, or 5';
     }
     return null;
 };

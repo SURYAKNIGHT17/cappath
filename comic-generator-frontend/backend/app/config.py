@@ -8,9 +8,12 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./comics.db"
     
     # Providers
-    LLM_PROVIDER: str = "ollama"
+    LLM_PROVIDER: str = "groq"
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "mistral"
+    
+    GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "llama3-70b-8192"
     
     IMAGE_PROVIDER: str = "huggingface"
     HUGGINGFACE_API_KEY: str = ""

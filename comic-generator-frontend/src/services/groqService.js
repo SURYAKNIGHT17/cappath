@@ -1,5 +1,5 @@
 const GROQ_API_URL = "/proxy/groq";
-const GROQ_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+const GROQ_MODEL = "llama-3.3-70b-versatile";
 
 function getEnvValue(name) {
   const value = import.meta.env?.[name];
@@ -41,7 +41,7 @@ function normalizeScenes(parsed) {
   })).filter((s) => s.image_prompt.length > 0);
 }
 
-export async function extractScenesFromNarrative(narrativeText, desiredPanels = 6) {
+export async function extractScenesFromNarrative(narrativeText, desiredPanels = 6, styleOption = "American Comic Book") {
   const apiKey = getEnvValue("VITE_GROQ_API_KEY");
   if (!apiKey) {
     throw new Error("API not working");
@@ -50,6 +50,8 @@ export async function extractScenesFromNarrative(narrativeText, desiredPanels = 
   const prompt = [
     "You are a comic storyboard planner.",
     `Extract exactly ${desiredPanels} sequential comic scenes from the narrative below.`,
+    `Ensure the dialogue and setting fit a '${styleOption}' aesthetic.`,
+    "CRITICAL: Keep the `image_prompt` EXTREMELY concise (under 30 words max). Focus solely on visual subjects and atmosphere. The image generation API will fail if the prompt is too long.",
     "Return ONLY valid JSON (no markdown) as an array of objects.",
     "Each object must contain keys:",
     'panel, scene, characters, action, setting, dialogue, image_prompt',
@@ -63,6 +65,7 @@ export async function extractScenesFromNarrative(narrativeText, desiredPanels = 
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "Authorization": `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
       model: GROQ_MODEL,
@@ -75,7 +78,9 @@ export async function extractScenesFromNarrative(narrativeText, desiredPanels = 
   });
 
   if (!response.ok) {
-    throw new Error("API not working");
+    const text = await response.text();
+    console.error("Groq Error Response:", text);
+    throw new Error(`Groq API Error HTTP ${response.status}`);
   }
 
   const data = await response.json();
@@ -86,12 +91,13 @@ export async function extractScenesFromNarrative(narrativeText, desiredPanels = 
   try {
     parsed = JSON.parse(cleanContent);
   } catch {
-    throw new Error("Model error");
+    console.error("Groq JSON Parse Error:", cleanContent);
+    throw new Error("Groq API returned invalid format. Please try again.");
   }
 
   const scenes = normalizeScenes(parsed);
   if (!scenes.length) {
-    throw new Error("Model error");
+    throw new Error("Groq generated zero valid scenes.");
   }
   return scenes;
 }

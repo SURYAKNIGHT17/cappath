@@ -23,26 +23,52 @@ export default function GenerationProgress({ status, onCancel }) {
     // For now, simple progress mapping
 
     return (
-        <div className="bg-white rounded-xl shadow-xl overflow-hidden max-w-2xl mx-auto border border-gray-100 p-8">
-            <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold font-heading text-gray-900 mb-2">
+        <div className="glass-element rounded-xl shadow-xl overflow-hidden max-w-2xl mx-auto border border-white/20 p-8">
+            <div className="text-center mb-0">
+                <h2 className="text-2xl font-bold font-heading text-white drop-shadow-md mb-2">
                     Creating Your Comic... 🎨
                 </h2>
-                <p className="text-gray-500">
-                    Estimated time remaining: <span className="font-mono font-medium text-indigo-600">{formatTimeRemaining(timeLeft)}</span>
+                <p className="text-slate-300">
+                    Estimated time remaining: <span className="font-mono font-medium text-indigo-300">{formatTimeRemaining(timeLeft)}</span>
                 </p>
             </div>
 
-            {/* Progress Bar */}
-            <div className="relative h-4 bg-gray-100 rounded-full overflow-hidden mb-8">
-                <motion.div
-                    className="absolute top-0 left-0 h-full bg-gradient-to-r from-indigo-500 to-purple-600"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${status?.progress || 0}%` }}
-                    transition={{ duration: 0.5 }}
-                />
-                <div className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow-md">
-                    {Math.round(status?.progress || 0)}%
+            {/* Sphere Loader Animation */}
+            <div className="flex w-full justify-center my-6">
+                <div className="loader scale-150">
+                    <div className="sphere"></div>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                        <defs>
+                            <mask id="waves" maskUnits="userSpaceOnUse">
+                                <g fill="none" stroke="white" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M5,50 C25,50 30,20 50,20 C70,20 75,50 95,50"></path>
+                                    <path d="M5,50 C25,50 30,20 50,20 C70,20 75,50 95,50"></path>
+                                    <path d="M5,50 C25,50 30,80 50,80 C70,80 75,50 95,50"></path>
+                                    <path d="M5,50 C25,50 30,80 50,80 C70,80 75,50 95,50"></path>
+                                </g>
+                            </mask>
+                            <mask id="blurriness" maskUnits="userSpaceOnUse">
+                                <g>
+                                    <circle cx="50" cy="50" r="50" fill="white"></circle>
+                                    <ellipse cx="50" cy="50" rx="25" ry="25" fill="black"></ellipse>
+                                </g>
+                            </mask>
+                            <mask id="clipping" maskUnits="userSpaceOnUse">
+                                <ellipse cx="50" cy="50" rx="25" ry="50" fill="white"></ellipse>
+                            </mask>
+                            <mask id="fade" maskUnits="userSpaceOnUse">
+                                <ellipse cx="50" cy="50" rx="45" ry="50" fill="white"></ellipse>
+                            </mask>
+                        </defs>
+                        <g id="shapes" mask="url(#fade)">
+                            <g mask="url(#clipping)">
+                                <circle cx="50" cy="50" r="50" fill="currentColor" mask="url(#waves)"></circle>
+                            </g>
+                            <g mask="url(#blurriness)">
+                                <circle cx="50" cy="50" r="50" fill="currentColor" mask="url(#waves)"></circle>
+                            </g>
+                        </g>
+                    </svg>
                 </div>
             </div>
 
@@ -56,7 +82,7 @@ export default function GenerationProgress({ status, onCancel }) {
                     return (
                         <div
                             key={step.id}
-                            className={`flex items-center p-3 rounded-lg border transition-all ${isCurrent ? 'bg-indigo-50 border-indigo-200' : 'border-transparent'
+                            className={`flex items-center p-3 rounded-lg border transition-all ${isCurrent ? 'bg-indigo-900/30 border-indigo-400/50' : 'border-transparent'
                                 }`}
                         >
                             <div className="mr-4">
@@ -70,11 +96,11 @@ export default function GenerationProgress({ status, onCancel }) {
                             </div>
 
                             <div className="flex-1">
-                                <p className={`font-medium ${isPending ? 'text-gray-400' : 'text-gray-900'}`}>
+                                <p className={`font-medium ${isPending ? 'text-slate-400' : 'text-white'}`}>
                                     {step.label} {step.icon}
                                 </p>
                                 {isCurrent && status?.message && (
-                                    <p className="text-sm text-indigo-600 mt-1">{status.message}...</p>
+                                    <p className="text-sm text-indigo-300 mt-1">{status.message}...</p>
                                 )}
                             </div>
                         </div>
@@ -85,8 +111,8 @@ export default function GenerationProgress({ status, onCancel }) {
             <div className="flex justify-center">
                 <Button
                     variant="danger"
-                    variantType="outline" // Assuming button supports this or just className override
-                    className="bg-white text-red-600 border border-red-200 hover:bg-red-50 hover:text-red-700 hover:border-red-300"
+                    variantType="outline"
+                    className="bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/50"
                     onClick={onCancel}
                     icon={XCircle}
                 >

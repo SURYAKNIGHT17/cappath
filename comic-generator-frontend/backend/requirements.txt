@@ -26,3 +26,6 @@ Pillow>=10.2.0
 
 # Utils
 uuid>=1.30
+
+# API Providers
+openai>=1.12.0

@@ -31,6 +31,7 @@ Requirements:
 - Image prompts must be 2-3 sentences, highly descriptive
 - Vary camera angles per page for cinematic feel
 - Build emotional arc: setup -> conflict -> climax -> resolution
+- If the topic is short (like a single word), creatively expand it into a full, captivating story. If it is long and detailed, strictly follow the user's plot points while filling in any missing details.
 """
 
 def generate_story(topic: str, style: str, num_pages: int, emotion_intensity: str):
@@ -50,6 +51,19 @@ def generate_story(topic: str, style: str, num_pages: int, emotion_intensity: st
             format="json"
         )
         content = response['message']['content']
+        return json.loads(content)
+    elif settings.LLM_PROVIDER == "groq":
+        from openai import OpenAI
+        client = OpenAI(
+            api_key=settings.GROQ_API_KEY,
+            base_url="https://api.groq.com/openai/v1"
+        )
+        response = client.chat.completions.create(
+            model=settings.GROQ_MODEL,
+            response_format={"type": "json_object"},
+            messages=[{"role": "user", "content": prompt}]
+        )
+        content = response.choices[0].message.content
         return json.loads(content)
     else:
         raise NotImplementedError("LLM Provider not yet implemented")
